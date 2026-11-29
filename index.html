@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ef">
+<meta name="description" content="우리 아기 주간 식단표와 냉장고 재료를 기록하는 도담 식단기록">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="도담">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>도담 | 식단표 & 냉장고</title>
+<style>
+:root{--bg:#f7f5ef;--card:#fff;--ink:#292b27;--muted:#85877f;--line:#e9e7df;--green:#607b61;--pale:#edf2e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.app{max-width:650px;margin:auto;min-height:100vh;padding:22px 15px 42px}
+header{display:flex;justify-content:space-between;align-items:center;margin:5px 3px 22px}.brand{font-size:22px;font-weight:850;letter-spacing:-.8px}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:1.5px;margin-top:3px}
+.pill{font-size:11px;color:var(--green);background:var(--pale);padding:8px 11px;border-radius:20px}
+h1{font-size:25px;letter-spacing:-1px;margin:0 0 5px}.sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:15px}.tab{padding:13px;border-radius:13px;border:1px solid var(--line);background:#fff;color:var(--muted);font-weight:700}.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px}.title{font-size:15px;font-weight:800;margin:0}.hint{font-size:11px;color:var(--muted)}
+.week-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}.week-head strong{font-size:14px}.week-head button,.small{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;color:var(--muted);font-size:12px}
+.week{display:grid;grid-template-columns:1fr;gap:9px}
+.day{min-width:0;background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 12px}
+.day.today{border-color:#9cb397;background:#f7faf5}
+.day-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.day-name{font-size:14px;font-weight:800}.day-date{font-size:11px;color:var(--muted);margin-left:6px;font-weight:500}
+.protein-wrap{display:flex;align-items:center;gap:5px;min-width:0;flex:1;justify-content:flex-end}.protein-label{font-size:10px;color:var(--green);font-weight:750;white-space:nowrap}.protein-input{font:inherit;font-size:11px;min-width:0;width:90px;max-width:45%;padding:7px 8px;border:1px solid #dce6d7;border-radius:8px;background:#f7faf5;color:var(--ink);outline:none}.protein-input:focus{border-color:#91a58d;background:#fff}
+.meal-row{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:8px;margin-top:7px}
+.meal-label{font-size:12px;color:var(--muted);font-weight:650}
+.meal-input{font:inherit;font-size:13px;width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fafaf8;color:var(--ink);outline:none}
+.meal-input:focus{border-color:#91a58d;background:#fff}
+@media(min-width:540px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding-top:30px}}
+.group{margin-bottom:15px}.group:last-child{margin-bottom:0}.group-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:9px}.emoji{font-size:20px}
+.items{display:flex;flex-wrap:wrap;gap:7px;min-height:12px}.chip{display:flex;align-items:center;gap:7px;background:#f4f5f0;border:1px solid #e8ece3;border-radius:10px;padding:8px 9px;font-size:12px;max-width:100%;overflow-wrap:anywhere}.chip button{border:0;background:transparent;color:#a69f94;padding:0;font-size:14px}
+.add-row{display:flex;gap:7px;margin-top:10px}.add-row input{flex:1;min-width:0;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px}.add-row button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:0 13px;font-weight:700;white-space:nowrap}
+.empty{font-size:12px;color:#aaa69d;padding:4px 1px}.footer{text-align:center;color:#aaa69d;font-size:11px;margin:18px 0}
+</style></head>
+<body><main class="app">
+<header><div class="brand">도담<small>MEAL PLAN & FRIDGE</small></div><div class="pill">우리 아기 식단 관리</div></header>
+<h1>오늘도 맛있게, 도담 🌱</h1><p class="sub">한 주 식단을 계획하고 냉장고 재료를 관리해요.</p>
+<nav class="tabs"><button class="tab active" data-tab="plan">📅 식단표</button><button class="tab" data-tab="fridge">🧺 냉장고 현황</button></nav>
+<section class="panel active" id="plan"><div class="card">
+ <div class="week-head"><strong id="weekLabel">이번 주 식단</strong><div><button id="prev">‹ 이전</button> <button id="next">다음 ›</button></div></div>
+ <div class="week" id="week"></div><p class="hint" style="margin:12px 1px 0">메뉴 칸을 눌러 입력하거나 수정하면 자동 저장돼요.</p>
+</div></section>
+<section class="panel" id="fridge">
+ <div class="card"><div class="row"><h2 class="title">재료</h2><span class="hint">보유 중인 식재료</span></div><div id="ingredients"></div></div>
+ <div class="card"><div class="row"><h2 class="title">완제품</h2><span class="hint">조리된 음식 · 제품</span></div><div id="products"></div></div>
+</section>
+<div class="footer">기록은 이 기기의 브라우저에 자동 저장됩니다.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),days=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'],meals=['아침','점심','저녁'];
+const categories=[
+{id:'protein',name:'단백질',emoji:'🥩',kind:'ingredients'},{id:'carb',name:'탄수화물',emoji:'🍚',kind:'ingredients'},{id:'vegetable',name:'채소',emoji:'🥦',kind:'ingredients'},
+{id:'soup',name:'국',emoji:'🍲',kind:'products'},{id:'side',name:'반찬',emoji:'🥘',kind:'products'},{id:'sauce',name:'소스',emoji:'🧂',kind:'products'}];
+let data={plans:{},stock:{protein:[],carb:[],vegetable:[],soup:[],side:[],sauce:[]}};
+try{const s=JSON.parse(localStorage.getItem('dodamPlannerV2')||'null');if(s){data.plans=s.plans||{};data.stock={...data.stock,...s.stock}}}catch(e){}
+function persist(){localStorage.setItem('dodamPlannerV2',JSON.stringify(data))}
+function keyDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+let weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
+function renderWeek(){
+ const end=new Date(weekStart);end.setDate(end.getDate()+6);
+ $('weekLabel').textContent=`${weekStart.getFullYear()}.${String(weekStart.getMonth()+1).padStart(2,'0')}.${String(weekStart.getDate()).padStart(2,'0')} – ${String(end.getMonth()+1).padStart(2,'0')}.${String(end.getDate()).padStart(2,'0')}`;
+ const today=keyDate(new Date()),wrap=$('week');wrap.innerHTML='';
+ for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+i);const key=keyDate(d),day=document.createElement('div');day.className='day'+(key===today?' today':'');
+ const top=document.createElement('div');top.className='day-top';const name=document.createElement('div');name.className='day-name';name.textContent=days[i];const date=document.createElement('span');date.className='day-date';date.textContent=`${d.getMonth()+1}/${d.getDate()}`;name.append(date);top.append(name);
+ const proteinWrap=document.createElement('div');proteinWrap.className='protein-wrap';const proteinLabel=document.createElement('label');proteinLabel.className='protein-label';proteinLabel.textContent='주단백질';const proteinInput=document.createElement('input');proteinInput.className='protein-input';proteinInput.type='text';proteinInput.placeholder='예: 소고기';proteinInput.value=(data.plans[key]||{})._protein||'';proteinInput.setAttribute('aria-label',`${days[i]} 주단백질`);proteinInput.addEventListener('input',()=>{if(!data.plans[key])data.plans[key]={};data.plans[key]._protein=proteinInput.value;persist()});proteinWrap.append(proteinLabel,proteinInput);top.append(proteinWrap);day.append(top);
+ meals.forEach(meal=>{const row=document.createElement('div');row.className='meal-row';const label=document.createElement('div');label.className='meal-label';label.textContent=meal;const input=document.createElement('input');input.className='meal-input';input.type='text';input.placeholder='메뉴 입력';input.value=(data.plans[key]||{})[meal]||'';input.setAttribute('aria-label',`${days[i]} ${meal} 메뉴`);input.addEventListener('input',()=>{if(!data.plans[key])data.plans[key]={};data.plans[key][meal]=input.value;persist()});row.append(label,input);day.append(row)});wrap.append(day)}
+}
+function renderStockGroup(cat){
+ const section=document.createElement('div');section.className='group';const head=document.createElement('div');head.className='group-head';head.innerHTML=`<span class="emoji">${cat.emoji}</span>${cat.name}`;section.append(head);
+ const items=document.createElement('div');items.className='items';const arr=data.stock[cat.id]||[];
+ if(!arr.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='등록된 항목이 없어요';items.append(empty)}
+ arr.forEach((name,index)=>{const chip=document.createElement('span');chip.className='chip';const text=document.createElement('span');text.textContent=name;const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label',name+' 삭제');del.addEventListener('click',()=>{data.stock[cat.id].splice(index,1);persist();renderFridge()});chip.append(text,del);items.append(chip)});
+ const form=document.createElement('form');form.className='add-row';const input=document.createElement('input');input.placeholder=`${cat.name} 재료 추가`;input.setAttribute('aria-label',`${cat.name} 추가`);const btn=document.createElement('button');btn.textContent='추가';form.append(input,btn);form.addEventListener('submit',e=>{e.preventDefault();const v=input.value.trim();if(!v)return;data.stock[cat.id].push(v);persist();renderFridge()});section.append(items,form);return section
+}
+function renderFridge(){const ing=$('ingredients'),prod=$('products');ing.innerHTML='';prod.innerHTML='';categories.forEach(c=>(c.kind==='ingredients'?ing:prod).append(renderStockGroup(c)))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab))}));
+$('prev').addEventListener('click',()=>{weekStart.setDate(weekStart.getDate()-7);renderWeek()});$('next').addEventListener('click',()=>{weekStart.setDate(weekStart.getDate()+7);renderWeek()});
+renderWeek();renderFridge();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script></body></html>
