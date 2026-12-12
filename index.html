@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5ef">
-<meta name="description" content="우리 아기 주간 식단표와 냉장고 재료를 기록하는 도담 식단기록">
+<meta name="description" content="우리 아기 주간 식단표와 냉장고 재료를 기록하는 아가 식단 기록">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="도담">
+<meta name="apple-mobile-web-app-title" content="아가 식단 기록">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>도담 | 식단표 & 냉장고</title>
+<title>아가 식단 기록 | 식단표 & 냉장고</title>
 <style>
 :root{--bg:#f7f5ef;--card:#fff;--ink:#292b27;--muted:#85877f;--line:#e9e7df;--green:#607b61;--pale:#edf2e9}
 *{box-sizing:border-box}
@@ -80,10 +80,10 @@ h1{font-size:25px;letter-spacing:-1px;margin:0 0 5px}
 <body>
 <main class="app">
 <header>
-<div class="brand">도담<small>MEAL PLAN & FRIDGE</small></div>
+<div class="brand">아가 식단 기록<small>MEAL PLAN & FRIDGE</small></div>
 <div class="pill">우리 아기 식단 관리</div>
 </header>
-<h1>오늘도 맛있게, 도담 🌱</h1>
+<h1>오늘도 맛있게 🌱</h1>
 <p class="sub">한 주 식단을 계획하고 냉장고 재료를 관리해요.</p>
 
 <nav class="tabs">
@@ -110,8 +110,8 @@ h1{font-size:25px;letter-spacing:-1px;margin:0 0 5px}
 </div>
 <div class="summary">
 <div class="summary-box"><strong id="totalCount">0</strong><span>전체 품목</span></div>
-<div class="summary-box"><strong id="soonCount">0</strong><span>유통기한 임박</span></div>
-<div class="summary-box"><strong id="expiredCount">0</strong><span>기한 지남</span></div>
+<div class="summary-box"><strong id="ingredientCount">0</strong><span>식재료</span></div>
+<div class="summary-box"><strong id="productCount">0</strong><span>완제품</span></div>
 </div>
 </div>
 <div class="card">
@@ -130,7 +130,7 @@ h1{font-size:25px;letter-spacing:-1px;margin:0 0 5px}
 <script>
 const $=id=>document.getElementById(id);
 const days=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
-const meals=['아침','점심','저녁'];
+const meals=['아침','점심','저녁','간식'];
 
 const categories=[
 {id:'protein',name:'단백질',emoji:'🥩',kind:'ingredients'},
@@ -159,15 +159,14 @@ categories.forEach(cat=>{
 if(!Array.isArray(data.stock[cat.id]))data.stock[cat.id]=[];
 data.stock[cat.id]=data.stock[cat.id].map(item=>{
 if(typeof item==='string'){
-return {id:makeId(),name:item,qty:'',unit:'',location:'냉장',expiry:''};
+return {id:makeId(),name:item,qty:'',unit:'',location:'냉장'};
 }
 return {
 id:item.id||makeId(),
 name:item.name||'',
 qty:item.qty??'',
 unit:item.unit||'',
-location:item.location||'냉장',
-expiry:item.expiry||''
+location:item.location||'냉장'
 };
 });
 });
@@ -254,17 +253,6 @@ wrap.append(day);
 }
 }
 
-function dateStatus(expiry){
-if(!expiry)return '';
-const today=new Date();
-today.setHours(0,0,0,0);
-const d=new Date(expiry+'T00:00:00');
-const diff=Math.round((d-today)/86400000);
-if(diff<0)return 'expired';
-if(diff<=3)return 'soon';
-return '';
-}
-
 function renderStockGroup(cat){
 const section=document.createElement('div');
 section.className='group';
@@ -311,13 +299,6 @@ location.className='meta-tag';
 location.textContent='📍 '+item.location;
 meta.append(location);
 
-if(item.expiry){
-const status=dateStatus(item.expiry);
-const exp=document.createElement('span');
-exp.className='meta-tag'+(status?' '+status:'');
-exp.textContent=(status==='expired'?'기한 지남 · ':status==='soon'?'임박 · ':'유통기한 · ')+item.expiry;
-meta.append(exp);
-}
 chip.append(meta);
 
 const actions=document.createElement('div');
@@ -375,13 +356,10 @@ const newUnit=prompt('단위 (예: g, 개, 팩, ml)',item.unit);
 if(newUnit===null)return;
 const newLocation=prompt('보관 위치 (냉장 / 냉동 / 실온)',item.location);
 if(newLocation===null)return;
-const newExpiry=prompt('유통기한 (YYYY-MM-DD, 모르면 비워두기)',item.expiry);
-if(newExpiry===null)return;
 item.name=newName.trim();
 item.qty=newQty.trim();
 item.unit=newUnit.trim();
 item.location=newLocation.trim()||'냉장';
-item.expiry=newExpiry.trim();
 persist();
 renderFridge();
 });
@@ -428,17 +406,12 @@ option.textContent=v+' 보관';
 locationSelect.append(option);
 });
 
-const expiryInput=document.createElement('input');
-expiryInput.type='date';
-expiryInput.setAttribute('aria-label','유통기한');
-
 const btn=document.createElement('button');
 btn.type='submit';
 btn.textContent='+ 재료 추가';
 
 qtyInput.className='wide';
-expiryInput.className='wide';
-form.append(nameInput,qtyInput,unitInput,locationSelect,expiryInput,btn);
+form.append(nameInput,qtyInput,unitInput,locationSelect,btn);
 
 form.addEventListener('submit',e=>{
 e.preventDefault();
@@ -454,8 +427,7 @@ id:makeId(),
 name:nameValue,
 qty:qtyValue,
 unit:unitInput.value.trim(),
-location:locationSelect.value,
-expiry:expiryInput.value
+location:locationSelect.value
 });
 persist();
 renderFridge();
@@ -477,8 +449,8 @@ categories.forEach(cat=>{
 
 const all=categories.flatMap(cat=>data.stock[cat.id]||[]);
 $('totalCount').textContent=all.length;
-$('soonCount').textContent=all.filter(x=>dateStatus(x.expiry)==='soon').length;
-$('expiredCount').textContent=all.filter(x=>dateStatus(x.expiry)==='expired').length;
+$('ingredientCount').textContent=categories.filter(cat=>cat.kind==='ingredients').flatMap(cat=>data.stock[cat.id]||[]).length;
+$('productCount').textContent=categories.filter(cat=>cat.kind==='products').flatMap(cat=>data.stock[cat.id]||[]).length;
 }
 
 document.querySelectorAll('.tab').forEach(btn=>{
